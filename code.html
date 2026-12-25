@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="防呆開關">
+<meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222624" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F6F1E7' stroke='%232B2623' stroke-width='6'/%3E%3Crect x='22' y='34' width='56' height='32' rx='16' fill='%23D3EDB4' stroke='%232B2623' stroke-width='5'/%3E%3Ccircle cx='60' cy='50' r='10' fill='%232B2623'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F6F1E7'/%3E%3Crect x='22' y='34' width='56' height='32' rx='16' fill='%23D3EDB4' stroke='%232B2623' stroke-width='5'/%3E%3Ccircle cx='60' cy='50' r='10' fill='%232B2623'/%3E%3C/svg%3E">
+<title>出門前／睡前防呆開關</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=LXGW+WenKai+TC:wght@400;700&family=Patrick+Hand&display=swap">
+<style>
+:root{
+  --paper:#F6F1E7;--card:#FFFCF4;--ink:#2B2623;--soft:#6B625B;--red:#B3261E;--dot:rgba(43,38,35,.13);--desk:#E7DFD0;--shadow:rgba(43,38,35,.28);
+  --out:#FBEC9A;--out-on:#D3EDB4;--bed:#C2E2F6;--bed-on:#D8CCF2;--warn:#F9CDD9;
+  --hand:'Patrick Hand','LXGW WenKai TC','Noto Sans TC',system-ui,sans-serif;
+  --num:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r1:255px 15px 225px 15px/15px 225px 15px 255px;
+  --r2:15px 225px 15px 255px/255px 15px 225px 15px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#222624;--card:#2A2F2C;--ink:#EDE8D9;--soft:#B5B1A3;--red:#FF9A8F;--dot:rgba(237,232,217,.09);--desk:#161817;--shadow:rgba(0,0,0,.6);
+  --out:#564F27;--out-on:#35502F;--bed:#2B475A;--bed-on:#473A63;--warn:#57333F;}}
+:root[data-theme=dark]{
+  --paper:#222624;--card:#2A2F2C;--ink:#EDE8D9;--soft:#B5B1A3;--red:#FF9A8F;--dot:rgba(237,232,217,.09);--desk:#161817;--shadow:rgba(0,0,0,.6);
+  --out:#564F27;--out-on:#35502F;--bed:#2B475A;--bed-on:#473A63;--warn:#57333F;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{background:var(--desk);color:var(--ink);font-family:var(--hand);min-height:100dvh}
+body{display:flex;justify-content:center}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+
+.page{
+  width:100%;max-width:460px;min-height:100dvh;display:flex;flex-direction:column;gap:12px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+  background:var(--paper) radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/20px 20px;
+}
+@media (min-width:860px){
+  .page{max-width:1080px;min-height:auto;margin:20px 0 28px;padding:14px 24px 24px;gap:14px;border-radius:10px;box-shadow:0 12px 36px var(--shadow)}
+  @media (hover:hover){.page{transform:rotate(-.25deg)}}
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .side{position:sticky;top:16px}
+}
+.workspace,.main-col,.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+.binding{height:18px;flex:none;display:flex;justify-content:space-around;margin:0 6px}
+.binding i{width:9px;height:16px;border:2px solid var(--ink);border-top-width:3px;border-radius:6px;background:linear-gradient(transparent 55%,var(--ink) 56% 70%,transparent 71%);opacity:.7}
+
+.sk{position:relative;isolation:isolate}
+.sk::before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid var(--ink);border-radius:var(--r1);background:var(--bg,var(--card));box-shadow:var(--sh,3px 3px 0 var(--shadow))}
+.rough .sk::before{filter:url(#pencil)}
+
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px}
+.top h1{font-size:22px;font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{min-height:46px;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;--bg:var(--card)}
+.tab[aria-selected=true]{--bg:var(--mode-accent,var(--out));box-shadow:inset 0 -3px 0 var(--ink)}
+.tab:active{transform:translate(1px,2px)}
+
+.status{padding:12px 14px;display:flex;flex-direction:column;gap:8px;--bg:var(--card)}
+.status-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prog-num{font:800 28px/1.1 var(--num);font-variant-numeric:tabular-nums}
+.last-reset{font-size:14px;color:var(--soft)}
+.bar{height:12px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--mode-on,var(--out-on));transition:width .25s ease}
+.stale{padding:8px 12px;font-size:15px;color:var(--red);--bg:var(--warn);display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.switches{display:flex;flex-direction:column;gap:9px}
+.sw-card{padding:11px 13px;display:flex;align-items:center;gap:10px;--bg:var(--card);transition:background .15s}
+.sw-card.on{--bg:var(--mode-on,var(--out-on))}
+.sw-idx{font:700 13px var(--num);color:var(--soft);width:20px;text-align:center;flex-shrink:0}
+.sw-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.sw-title{font-size:19px;font-weight:700}
+.sw-card.on .sw-title{text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
+.sw-note{font-size:13px;color:var(--soft)}
+
+.toggle{width:62px;height:34px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);position:relative;flex-shrink:0;transition:background .18s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--card);transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.sw-card.on .toggle{background:var(--ink)}
+.sw-card.on .toggle::after{transform:translateX(28px);background:var(--paper)}
+.sw-card:active .toggle::after{transform:scaleX(1.12) translateX(var(--pull,0))}
+.sw-card.on:active .toggle::after{--pull:24px}
+
+.ord-btns{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.ord-btns button,.del-item{width:28px;height:28px;border:1.5px solid var(--dot);border-radius:7px;font-size:13px;color:var(--soft);background:var(--paper)}
+.ord-btns button:hover,.del-item:hover{color:var(--ink);border-color:var(--ink)}
+
+.reset-bar{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:40px;padding:0 13px;border:2px solid var(--ink);border-radius:var(--r1);background:var(--card);font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn:active{transform:translate(1px,2px);box-shadow:none}
+.btn.danger{background:var(--warn);font-weight:700}
+.btn.pri{background:var(--mode-accent,var(--out));font-weight:700}
+
+.panel{padding:13px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font-size:18px;font-weight:700}
+.add-form{display:flex;flex-direction:column;gap:7px}
+.inp{width:100%;min-height:38px;padding:0 10px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:16px}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.row .btn{flex:1;min-width:110px}
+.hint{font-size:13px;color:var(--soft);line-height:1.45}
+
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;
+  max-width:92vw;display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--ink);color:var(--paper);border-radius:var(--r2);font-size:16px}
+#toast button{color:var(--paper);text-decoration:underline;font-weight:700;padding:2px 4px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.sk::before{filter:none!important}.page{transform:none!important}}
+@media print{
+  :root,:root[data-theme],body{background:#fff!important;color:#000!important}
+  .page{transform:none!important;box-shadow:none!important;max-width:100%}
+  .tabs,.ord-btns,.del-item,.reset-bar,.side,#toast,.stale{display:none!important}
+  .sk::before{filter:none!important;box-shadow:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="pencil" x="-5%" y="-10%" width="110%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<main class="page" id="app" data-mode="out">
+  <div class="binding" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <header class="top sk">
+    <h1>🎛️ 防呆開關</h1>
+    <button class="btn" id="prnBtn" type="button">列印檢核表</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="切換防呆情境">
+    <button class="tab sk" role="tab" id="tabOut" aria-selected="true" type="button">☀️ 出門前</button>
+    <button class="tab sk" role="tab" id="tabBed" aria-selected="false" type="button">🌙 睡前</button>
+  </nav>
+
+  <div class="workspace">
+    <div class="main-col">
+      <section class="status sk">
+        <div class="status-row">
+          <div class="prog-num" id="progText">0 / 0 已確認</div>
+          <div class="last-reset" id="lastReset">尚未重置紀錄</div>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+      </section>
+
+      <section class="stale sk" id="staleBanner" hidden>
+        <span>距離上次重置已超過 12 小時，可能是新的一天</span>
+        <button class="btn pri" id="staleReset" type="button">先歸零</button>
+      </section>
+
+      <section class="switches" id="switchList" aria-label="防呆開關列表"></section>
+
+      <div class="reset-bar">
+        <button class="btn danger" id="resetBtn" type="button" style="flex:1">↺ 一鍵全部歸零 (R)</button>
+        <button class="btn" id="restoreDefault" type="button">恢復預設</button>
+      </div>
+    </div>
+
+    <aside class="side">
+      <section class="panel sk">
+        <h2>新增防呆項目</h2>
+        <form class="add-form" id="addForm">
+          <input class="inp" id="newTitle" type="text" maxlength="24" placeholder="項目名稱（例如：帶悠遊卡）" required>
+          <input class="inp" id="newNote" type="text" maxlength="40" placeholder="簡短備註（選填，例如：放外套口袋）">
+          <button class="btn pri" type="submit">＋ 加入本組開關</button>
+        </form>
+      </section>
+
+      <section class="panel sk">
+        <h2>備份與還原</h2>
+        <div class="row">
+          <button class="btn" id="expJson" type="button">匯出 JSON</button>
+          <button class="btn" id="impJsonBtn" type="button">匯入 JSON</button>
+          <input id="impJsonFile" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint">桌機快捷鍵：按 <strong>1～9</strong> 切換開關、<strong>R</strong> 全部歸零。資料只存於本機瀏覽器。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>復原</button></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'safeswitch.state.v1';
+const DEFAULTS = {
+  out: [
+    { id: 'o1', title: '門鎖好了', note: '確認喇叭鎖與防盜鏈', checked: false },
+    { id: 'o2', title: '瓦斯／電器關了', note: '吹風機、延長線、爐火', checked: false },
+    { id: 'o3', title: '鑰匙／錢包／手機', note: '證件與交通卡一併帶', checked: false },
+    { id: 'o4', title: '雨傘／外套', note: '看天氣與室內溫差', checked: false },
+    { id: 'o5', title: '水壺', note: '出門前裝滿或帶空瓶', checked: false }
+  ],
+  bed: [
+    { id: 'b1', title: '大門反鎖', note: '睡前再推一次確認', checked: false },
+    { id: 'b2', title: '冷氣／除濕定時', note: '避免整晚耗電或太乾', checked: false },
+    { id: 'b3', title: '手機充電線', note: '插好並確認有在充', checked: false },
+    { id: 'b4', title: '鬧鐘已開', note: '核對 AM/PM 與工作日', checked: false },
+    { id: 'b5', title: '燈全關', note: '走廊、廁所、桌燈', checked: false }
+  ]
+};
+
+const clone = x => JSON.parse(JSON.stringify(x));
+const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad2 = n => String(n).padStart(2, '0');
+const fmtTime = ts => {
+  if (!ts) return '尚未重置紀錄';
+  const d = new Date(ts), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return `上次重置：${sameDay ? '今天' : `${d.getMonth()+1}/${d.getDate()}`} ${hm}`;
+};
+
+let state = {
+  mode: 'out',
+  groups: {
+    out: { items: clone(DEFAULTS.out), lastReset: null },
+    bed: { items: clone(DEFAULTS.bed), lastReset: null }
+  }
+};
+
+function isValidGroup(g) {
+  return g && Array.isArray(g.items) && g.items.every(it => it && typeof it.title === 'string' && typeof it.checked === 'boolean');
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch { localStorage.setItem(STORAGE_KEY + '.damaged', raw); return; }
+    if (!parsed || !parsed.groups || !isValidGroup(parsed.groups.out) || !isValidGroup(parsed.groups.bed)) return;
+    state.mode = parsed.mode === 'bed' ? 'bed' : 'out';
+    ['out', 'bed'].forEach(k => {
+      state.groups[k] = {
+        items: parsed.groups[k].items.map(it => ({
+          id: String(it.id || uid()),
+          title: String(it.title).slice(0, 24),
+          note: String(it.note || '').slice(0, 40),
+          checked: Boolean(it.checked)
+        })),
+        lastReset: Number.isFinite(parsed.groups[k].lastReset) ? parsed.groups[k].lastReset : null
+      };
+    });
+  } catch {}
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch { toast('儲存空間不足，目前僅在畫面操作'); return false; }
+}
+
+let toastTimer, undoAction = null;
+function toast(msg, undo) {
+  clearTimeout(toastTimer);
+  $('toastMsg').textContent = msg;
+  undoAction = undo || null;
+  $('toastUndo').hidden = !undo;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; undoAction = null; }, undo ? 3800 : 2000);
+}
+$('toastUndo').onclick = () => {
+  const fn = undoAction; undoAction = null; $('toast').hidden = true;
+  if (fn) fn();
+};
+
+function vibe() {
+  try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(12); } catch {}
+}
+
+function currentGroup() { return state.groups[state.mode]; }
+
+function render() {
+  const isOut = state.mode === 'out';
+  $('app').dataset.mode = state.mode;
+  $('app').style.setProperty('--mode-accent', isOut ? 'var(--out)' : 'var(--bed)');
+  $('app').style.setProperty('--mode-on', isOut ? 'var(--out-on)' : 'var(--bed-on)');
+  $('tabOut').setAttribute('aria-selected', String(isOut));
+  $('tabBed').setAttribute('aria-selected', String(!isOut));
+
+  const g = currentGroup();
+  const total = g.items.length;
+  const done = g.items.filter(i => i.checked).length;
+  $('progText').textContent = `${done} / ${total} 已確認`;
+  $('progBar').style.width = total ? `${(done / total) * 100}%` : '0%';
+  $('lastReset').textContent = fmtTime(g.lastReset);
+
+  const stale = done > 0 && g.lastReset && (Date.now() - g.lastReset > 12 * 3600 * 1000);
+  $('staleBanner').hidden = !stale;
+
+  const box = $('switchList');
+  box.replaceChildren();
+  g.items.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'sw-card sk' + (item.checked ? ' on' : '');
+
+    const idxEl = document.createElement('span');
+    idxEl.className = 'sw-idx';
+    idxEl.textContent = idx < 9 ? String(idx + 1) : '·';
+
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'sw-main';
+    main.setAttribute('aria-pressed', String(item.checked));
+    const titleEl = document.createElement('span');
+    titleEl.className = 'sw-title';
+    titleEl.textContent = item.title;
+    main.append(titleEl);
+    if (item.note) {
+      const noteEl = document.createElement('span');
+      noteEl.className = 'sw-note';
+      noteEl.textContent = item.note;
+      main.append(noteEl);
+    }
+    main.onclick = () => toggleItem(idx);
+
+    const tog = document.createElement('button');
+    tog.type = 'button';
+    tog.className = 'toggle';
+    tog.setAttribute('role', 'switch');
+    tog.setAttribute('aria-checked', String(item.checked));
+    tog.setAttribute('aria-label', `${item.title} 開關`);
+    tog.onclick = () => toggleItem(idx);
+
+    const ord = document.createElement('div');
+    ord.className = 'ord-btns';
+    const up = document.createElement('button');
+    up.type = 'button'; up.textContent = '▲'; up.ariaLabel = '上移'; up.disabled = idx === 0;
+    up.onclick = () => moveItem(idx, -1);
+    const dn = document.createElement('button');
+    dn.type = 'button'; dn.textContent = '▼'; dn.ariaLabel = '下移'; dn.disabled = idx === total - 1;
+    dn.onclick = () => moveItem(idx, 1);
+    ord.append(up, dn);
+
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'del-item'; del.textContent = '✕'; del.ariaLabel = `刪除 ${item.title}`;
+    del.onclick = () => removeItem(idx);
+
+    card.append(idxEl, main, tog, ord, del);
+    box.append(card);
+  });
+}
+
+function toggleItem(idx) {
+  const g = currentGroup();
+  const it = g.items[idx];
+  if (!it) return;
+  it.checked = !it.checked;
+  vibe();
+  save();
+  render();
+}
+
+function moveItem(idx, delta) {
+  const items = currentGroup().items;
+  const target = idx + delta;
+  if (target < 0 || target >= items.length) return;
+  [items[idx], items[target]] = [items[target], items[idx]];
+  save(); render();
+}
+
+function removeItem(idx) {
+  const items = currentGroup().items;
+  const [removed] = items.splice(idx, 1);
+  if (!removed) return;
+  save(); render();
+  toast(`已移除「${removed.title}」`, () => {
+    items.splice(idx, 0, removed);
+    save(); render();
+  });
+}
+
+function resetGroup() {
+  const g = currentGroup();
+  const prevChecks = g.items.map(i => i.checked);
+  const prevReset = g.lastReset;
+  if (!prevChecks.some(Boolean)) { toast('目前已經全部歸零'); return; }
+  g.items.forEach(i => { i.checked = false; });
+  g.lastReset = Date.now();
+  vibe();
+  save(); render();
+  toast('已全部歸零', () => {
+    g.items.forEach((i, idx) => { i.checked = prevChecks[idx] ?? false; });
+    g.lastReset = prevReset;
+    save(); render();
+  });
+}
+
+$('tabOut').onclick = () => { state.mode = 'out'; save(); render(); };
+$('tabBed').onclick = () => { state.mode = 'bed'; save(); render(); };
+$('resetBtn').onclick = $('staleReset').onclick = resetGroup;
+$('restoreDefault').onclick = () => {
+  const prev = clone(currentGroup().items);
+  currentGroup().items = clone(DEFAULTS[state.mode]);
+  save(); render();
+  toast('已恢復預設清單', () => { currentGroup().items = prev; save(); render(); });
+};
+
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  const title = $('newTitle').value.trim();
+  const note = $('newNote').value.trim();
+  if (!title) return;
+  currentGroup().items.push({ id: uid(), title, note, checked: false });
+  $('newTitle').value = ''; $('newNote').value = '';
+  save(); render();
+  toast(`已加入「${title}」`);
+};
+
+$('expJson').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `防呆開關備份_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('已匯出 JSON');
+};
+
+$('impJsonBtn').onclick = () => $('impJsonFile').click();
+$('impJsonFile').onchange = async e => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data?.groups || !isValidGroup(data.groups.out) || !isValidGroup(data.groups.bed)) {
+      toast('JSON 格式不符，已取消匯入'); return;
+    }
+    if (!confirm('匯入會覆蓋目前的出門前與睡前開關清單，確定要繼續嗎？')) return;
+    state = {
+      mode: data.mode === 'bed' ? 'bed' : 'out',
+      groups: {
+        out: { items: data.groups.out.items, lastReset: Number.isFinite(data.groups.out.lastReset) ? data.groups.out.lastReset : null },
+        bed: { items: data.groups.bed.items, lastReset: Number.isFinite(data.groups.bed.lastReset) ? data.groups.bed.lastReset : null }
+      }
+    };
+    save(); render(); toast('已還原 JSON 備份');
+  } catch { toast('讀取 JSON 失敗'); }
+};
+
+$('prnBtn').onclick = () => window.print();
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (/^[1-9]$/.test(e.key) && !e.repeat) {
+    const idx = Number(e.key) - 1;
+    if (idx < currentGroup().items.length) toggleItem(idx);
+  } else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
+    resetGroup();
+  }
+});
+
+const weak = navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2;
+if (!weak && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rough');
+load();
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
